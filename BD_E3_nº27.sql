@@ -20,8 +20,23 @@ WHERE concerto.festival = 'Festival Atlântico' and concerto.ano = 2026);
 
 
 /* 3. Para cada festival, o género musical com mais concertos, considerando todas as edições, e o respetivo número de concertos. Em caso de empate, devem ser apresentados todos os géneros empatados. */
+SELECT c.festival, a.genero_musical, COUNT(*) AS num_concertos
+FROM concerto c, artista a
+WHERE c.artista = a.nome
+GROUP BY c.festival, a.genero_musical
+HAVING COUNT(*) >= ALL (SELECT COUNT(*)
+                        FROM concerto c2, artista a2
+                        WHERE c2.artista = a2.nome AND c2.festival = c.festival
+                        GROUP BY a2.genero_musical);
 
 /* 4. Email dos compradores que compraram mais bilhetes para outras pessoas (titular diferente do comprador) do que para si próprios, com o número de bilhetes comprados para outras pessoas.*/ 
+SELECT b.comprador, COUNT(*) AS bilhetes_para_outros
+FROM bilhete b
+WHERE b.titular <> b.comprador
+GROUP BY b.comprador
+HAVING COUNT(*) > (SELECT COUNT(*)
+                   FROM bilhete b2
+                   WHERE b2.comprador = b.comprador AND b2.titular = b2.comprador);
 
 /* 5. Nome dos artistas que atuaram em todas as edições do Festival Atlântico.*/ 
 
