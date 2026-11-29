@@ -113,3 +113,4 @@ b) A data de compra não é posterior ao dia do bilhete (RIA-5).
 c) Há lugar nesse dia, isto é, o número de bilhetes com acesso ao dia (passes gerais da
 edição e bilhetes diários desse dia) é inferior à capacidade máxima da edição (RIA-4).
 Se alguma condição falhar, deve ser lançada uma exceção com uma mensagem que a identifique; caso contrário, o bilhete é inserido e o seu identificador é devolvido em p_id_bilhete.*/
+
