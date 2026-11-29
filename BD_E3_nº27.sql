@@ -100,12 +100,7 @@ End;
 $preco_pago$
 LANGUAGE plpgsql;
 
-SELECT bilhete.festival, bilhete.ano,
-       COUNT(*) AS bilhetes_vendidos,
-       SUM(bilhete.id_bilhete) AS receita_total
-FROM bilhete
-GROUP BY bilhete.festival, bilhete.ano
-
+w
 
 /* 8. Procedimento comprar_bilhete(p_comprador VARCHAR, p_titular VARCHAR, p_festival VARCHAR, p_ano NUMERIC, p_data DATE, p_data_compra DATE, INOUT p_id_bilhete INTEGER DEFAULT NULL), que regista a compra de um bilhete diário para o dia p_data. Antes de inserir o bilhete, o procedimento deve verificar que:
 a) A edição existe e o dia pertence a essa edição.
@@ -114,3 +109,108 @@ c) Há lugar nesse dia, isto é, o número de bilhetes com acesso ao dia (passes
 edição e bilhetes diários desse dia) é inferior à capacidade máxima da edição (RIA-4).
 Se alguma condição falhar, deve ser lançada uma exceção com uma mensagem que a identifique; caso contrário, o bilhete é inserido e o seu identificador é devolvido em p_id_bilhete.*/
 
+
+CREATE  OR REPLACE PROCEDURE comprar_bilhete(
+   
+   p_comprador VARCHAR, 
+   
+   p_titular VARCHAR, 
+   
+   p_festival VARCHAR, 
+   
+   p_ano NUMERIC, 
+   
+   p_data DATE, 
+   
+   p_data_compra DATE, 
+   
+   INOUT p_id_bilhete INTEGER DEFAULT NULL) 
+   AS
+
+   $comprar_bilhete$
+
+   DECLARE 
+
+      v_capacidade INTEGER;
+      v_passes INTEGER;
+      v_diarios INTEGER;
+
+
+   BEGIN
+
+      SELECT edicao.capacidade_max
+      INTO v_capacidade
+      FROM edicao
+      JOIN dia ON dia.festival = edicao.festival AND dia.ano = edicao.ano
+      WHERE edicao.festival = p_festival
+      AND edicao.ano = p_ano 
+      AND dia.data = p_data;
+
+            IF NOT FOUND THEN
+         RAISE EXCEPTION 'A edição % % não existe ou o dia % não pertence a essa edição',
+            p_festival, p_ano, p_data;
+      END IF;
+
+
+      IF p_data_compra > p_data THEN
+         RAISE EXCEPTION 'A data de compra (%) é posterior ao dia do bilhete (%)',
+            p_data_compra, p_data;
+      END IF;
+
+
+
+
+
+      SELECT COUNT(*)
+      INTO v_passes
+      FROM bilhete
+      WHERE festival = p_festival
+      AND ano = p_ano
+      AND tipo = 'geral';
+
+
+      SELECT COUNT(*)
+      INTO v_diarios
+      FROM bilhete
+      WHERE festival = p_festival
+      AND ano = p_ano
+      AND tipo = 'diario'
+      AND data = p_data;
+
+
+
+      IF v_passes + v_diarios >= v_capacidade THEN
+         RAISE EXCEPTION 'O dia % da edição % % está esgotado (capacidade %)',
+         p_data, p_festival, p_ano, v_capacidade;
+
+      END IF;
+        INSERT INTO bilhete (comprador, titular, data_compra, tipo, festival, ano, data)
+    VALUES (p_comprador, p_titular, p_data_compra, 'diario', p_festival, p_ano, p_data)
+    RETURNING id_bilhete INTO p_id_bilhete;
+
+   END 
+   $comprar_bilhete$ LANGUAGE plpgsql;
+
+
+
+CALL comprar_bilhete('teste@teste.com', 'teste@teste.com',
+                     'Jazz na Quinta', 2026, '2026-09-19', '2026-09-10', NULL);
+
+--1416
+
+
+CALL comprar_bilhete('teste@teste.com', 'teste@teste.com',
+                     'Jazz na Quinta', 2026, '2026-09-30', '2026-09-10', NULL);
+
+
+
+--A edição Jazz na Quinta 2026 não existe ou o dia 2026-09-30 não pertence a essa edição
+--CONTEXT: PL/pgSQL function comprar_bilhete(character varying,character varying,character varying,numeric,date,date,integer) line 21 at RAISE
+
+
+CALL comprar_bilhete('teste@teste.com', 'teste@teste.com',
+                     'Jazz na Quinta', 2026, '2026-09-19', '2026-10-29', NULL);
+
+
+--A data de compra (2026-10-29) é posterior ao dia do bilhete (2026-09-19)
+--CONTEXT: PL/pgSQL function comprar_bilhete(character varying,character varying,character varying,numeric,date,date,integer) line 27 at RAISE
