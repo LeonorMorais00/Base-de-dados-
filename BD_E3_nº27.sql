@@ -100,7 +100,7 @@ End;
 $preco_pago$
 LANGUAGE plpgsql;
 
-w
+
 
 /* 8. Procedimento comprar_bilhete(p_comprador VARCHAR, p_titular VARCHAR, p_festival VARCHAR, p_ano NUMERIC, p_data DATE, p_data_compra DATE, INOUT p_id_bilhete INTEGER DEFAULT NULL), que regista a compra de um bilhete diário para o dia p_data. Antes de inserir o bilhete, o procedimento deve verificar que:
 a) A edição existe e o dia pertence a essa edição.
