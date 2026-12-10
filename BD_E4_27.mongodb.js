@@ -10,6 +10,40 @@ use("bd027");
 obrigatórios e os respetivos tipos, e inserir os documentos do cartaz do Festival Atlântico 2026
 de acordo com a estrutura definida na Parte A.*/
 
+
+db.createCollection("cartaz", {
+    validator:{
+        $jsonSchema: {
+            bsonType: "object",
+            required: ["data", "artista_id", "inicio", "fim"],
+            properties: {
+                data: {
+                    bsonType: "string",
+                    minLength: 10,
+                    description: "Data do festival (string, min 10 caracteres, obrigatório)"
+                },
+                artista_id: {
+                    bsonType: "string",
+                    minLength: 3,
+                    description: "Nome Completo do artista (string, min 3 caracteres, obrigatório)"
+                },
+                inicio: {
+                    bsonType: "string",
+                    minLength: 5,
+                    description: "Inicio do concerto (string, min 5 caracteres, obrigatório)"
+                },
+                fim: {
+                    bsonType: "string",
+                    minLength: 5,
+                    description: "Fim do concerto (string, min 5 caracteres, obrigatório)"
+                }
+            }
+        }
+    },
+    validationLevel: "strict",
+    validationAction: "error"
+})
+
 db.cartaz.insertOne({
     Festival: 'Festival Atlântico',
     edicao: '2026',
@@ -80,12 +114,52 @@ db.cartaz.insertOne({
     ]
 })
 
+db.createCollection("artista", {
+    validador: {
+      $jsonSchema: {
+      bsonType: "object",
+      required: ["id_nome", "genero", "tipo"],
+      properties: {
+        id_nome: {
+            bsonType: "string",
+            minLength: 3,
+            description: "Nome Completo do artista (string, min 3 caracteres, obrigatório)"
+        },
+        genero: {
+            bsonType: "string",
+            description: "Género do artista (string, obrigatório)"
+        },
+        tipo: {
+            bsonType: "string",
+            enum: [
+                "artista",
+                "grupo"
+            ],
+            description: "Tipo (valores pré-definidos, obrigatório)"
+        }
+    },
+    validationLevel: "strict",
+    validationAction: "error"
+})
+
+
+
 db.artista.insertMany([
     {id_nome:'Tiago Brisa', genero:'indie', tipo:'artista'},
     {id_nome: 'Leonor Faria', genero:'indie', tipo:'artista'},
     {id_nome: 'Raiz Africana', genero:'world', tipo:'grupo'},
-    {id_nome: 'Quarteto Azul', genero:'', tipo:''},
+    {id_nome: 'Quarteto Azul', genero:'jazz', tipo:'grupo'},
+    {id_nome: 'Duarte Mar', genero:'jazz', tipo:'artista'},
+    {id_nome: 'Rita Valadares', genero:'fado', tipo:'artista'},
+    {id_nome: 'Ferro Velho', genero:'metal', tipo:'grupo'},
+    {id_nome: 'Trovoada', genero:'metal', tipo:'grupo'},
+    {id_nome: 'Bruno Estrela', genero:'rock', tipo:'artista'},
+    {id_nome: 'MC Ribeira', genero:'hip-hop', tipo:'artista'},
+    {id_nome: 'Os Satélites', genero:'pop', tipo:'grupo'},
+    {id_nome: 'Kalunga Beat', genero:'hip-hop', tipo:'grupo'},
+    {id_nome: 'Os Faroleiros', genero:'rock', tipo:'grupo'},
 ])
+
 
 
 /* Interrogações*/
