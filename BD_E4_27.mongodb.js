@@ -15,28 +15,50 @@ db.createCollection("cartaz", {
     validator:{
         $jsonSchema: {
             bsonType: "object",
-            required: ["data", "artista_id", "inicio", "fim"],
+            required: ["festival", "ano", "concertos"],
             properties: {
-                data: {
+                festival: {
                     bsonType: "string",
-                    minLength: 10,
-                    description: "Data do festival (string, min 10 caracteres, obrigatório)"
+                    description: "Nome do festival (string, obrigatório)"
                 },
-                artista_id: {
-                    bsonType: "string",
-                    minLength: 3,
-                    description: "Nome Completo do artista (string, min 3 caracteres, obrigatório)"
+                ano: {
+                    bsonType: "int",
+                    minimum: 2000,
+                    maximum: 2100,
+                    description: "Ano do Festival (int, obrigatório)"
                 },
-                inicio: {
-                    bsonType: "string",
-                    minLength: 5,
-                    description: "Inicio do concerto (string, min 5 caracteres, obrigatório)"
-                },
-                fim: {
-                    bsonType: "string",
-                    minLength: 5,
-                    description: "Fim do concerto (string, min 5 caracteres, obrigatório)"
+                concertos: {
+                    bsonType: "array",
+                    minItems: 1,
+                    items: {
+                        bsonType: "object",
+                        required: ["data", "artista_id", "inicio", "fim"],
+                        properties: {
+                            data: { 
+                                bsonType: "string", 
+                                pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                                description: "Data do concerto (AAAA-MM-DD, obrigatório)"
+                            },
+                            artista_id: {
+                                 bsonType: "string",
+                                 description: "Nome do artista (obrigatório)" 
+                            },
+                            inicio: { 
+                                bsonType: "string", 
+                                pattern: "^[0-9]{2}:[0-9]{2}$", 
+                                description: "Inicio do concerto (regex pattern, obrigatório)"
+                            },
+                            fim: { 
+                                bsonType: "string", 
+                                pattern: "^[0-9]{2}:[0-9]{2}$",
+                                description: "Fim do concerto (regex pattern, obrigatório)" 
+                            }
+                        }
+
+                    },
+                    description: "Array de concertos (data, artista, início e fim)"
                 }
+                
             }
         }
     },
@@ -45,68 +67,68 @@ db.createCollection("cartaz", {
 })
 
 db.cartaz.insertOne({
-    Festival: 'Festival Atlântico',
-    edicao: '2026',
-    concertos: [{data: '25/06/2026', 
+    festival: 'Festival Atlântico',
+    ano: 2026,
+    concertos: [{data: '2026-06-25', 
                  artista_id: 'Tiago Brisa', 
                  inicio: '16:00', 
                  fim: '17:00' },
-                {data: '25/06/2026',
+                {data: '2026-06-25',
                  artista_id: 'Leonor Faria',
                  inicio: '17:30',
                  fim: '18:45'
                 },
-                {data: '25/06/2026',
+                {data: '2026-06-25',
                  artista_id: 'Raiz Africana',
                  inicio: '19:15',
                  fim: '20:30'
                 },
-                {data: '25/06/2026',
+                {data: '2026-06-25',
                  artista_id: 'Quarteto Azul',
                  inicio: '21:00',
                  fim: '22:30'
                 },
-                {data: '25/06/2026',
+                {data: '2026-06-25',
                  artista_id: 'Duarte Mar',
                  inicio: '23:00',
                  fim: '23:59'
                 },
-                {data: '26/06/2026',
+                {data: '2026-06-26',
                  artista_id: 'Rita Valadares',
                  inicio: '17:00',
                  fim: '18:15'
                 },
-                {data: '26/06/2026',
+                {data: '2026-06-26',
                  artista_id: 'Ferro Velho',
                  inicio: '18:45',
                  fim: '20:00'
                 },
-                {data: '26/06/2026',
+                {data: '2026-06-26',
                  artista_id: 'Trovoada',
                  inicio: '20:30',
                  fim: '22:00'
                 },
-                {data: '26/06/2026',
+                {data: '2026-06-26',
                  artista_id: 'Bruno Estrela',
                  inicio: '22:30',
                  fim: '23:59'
                 },
-                {data: '27/06/2026',
+                {data: '2026-06-27',
                  artista_id: 'MC Ribeira',
                  inicio: '17:00',
                  fim: '18:15'
                 },
-                {data: '27/06/2026',
+                {data: '2026-06-27',
                  artista_id: 'Os Satélites',
                  inicio: '18:45',
                  fim: '20:00'
                 },
-                {data: '27/06/2026',
+                {data: '2026-06-27',
                  artista_id: 'Kalunga Beat',
                  inicio: '20:30',
                  fim: '22:00'
                 },
-                {data: '27/06/2026',
+                {data: '2026-06-27',
                  artista_id: 'Os Faroleiros',
                  inicio: '22:30',
                  fim: '23:59'
@@ -115,34 +137,33 @@ db.cartaz.insertOne({
 })
 
 db.createCollection("artista", {
-    validador: {
-      $jsonSchema: {
-      bsonType: "object",
-      required: ["id_nome", "genero", "tipo"],
-      properties: {
-        id_nome: {
-            bsonType: "string",
-            minLength: 3,
-            description: "Nome Completo do artista (string, min 3 caracteres, obrigatório)"
-        },
-        genero: {
-            bsonType: "string",
-            description: "Género do artista (string, obrigatório)"
-        },
-        tipo: {
-            bsonType: "string",
-            enum: [
-                "artista",
-                "grupo"
-            ],
-            description: "Tipo (valores pré-definidos, obrigatório)"
+    validator: {
+        $jsonSchema: {
+            bsonType: "object",
+            required: ["id_nome", "genero", "tipo"],
+            properties: {
+                id_nome: {
+                    bsonType: "string",
+                    minLength: 3,
+                    description: "Nome Completo do artista (string, min 3 caracteres, obrigatório)"
+                },
+                genero: {
+                    bsonType: "string",
+                    description: "Género do artista (string, obrigatório)"
+                },
+                tipo: {
+                    bsonType: "string",
+                    enum: ["artista", "grupo"],
+                    description: "Tipo (valores pré-definidos, obrigatório)"
+                }
+            }
         }
     },
     validationLevel: "strict",
     validationAction: "error"
 })
 
-
+db.artista.createIndex({id_nome: 1}, {unique: true})
 
 db.artista.insertMany([
     {id_nome:'Tiago Brisa', genero:'indie', tipo:'artista'},
@@ -159,7 +180,6 @@ db.artista.insertMany([
     {id_nome: 'Kalunga Beat', genero:'hip-hop', tipo:'grupo'},
     {id_nome: 'Os Faroleiros', genero:'rock', tipo:'grupo'},
 ])
-
 
 
 /* Interrogações*/
