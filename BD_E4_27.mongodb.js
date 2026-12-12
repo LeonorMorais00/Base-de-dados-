@@ -211,7 +211,6 @@ db.cartaz.aggregate([
 /* 2) Número de concertos de cada género musical no cartaz, por ordem decrescente do número
 de concertos. */ 
 db.cartaz.aggregate([
-    { $match: { festival: "Festival Atlântico", ano: 2026 } },
     { $unwind: "$concertos" },
     {
         $lookup: {
