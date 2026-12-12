@@ -210,11 +210,44 @@ db.cartaz.aggregate([
 
 /* 2) Número de concertos de cada género musical no cartaz, por ordem decrescente do número
 de concertos. */ 
+db.cartaz.aggregate([
+    { $match: { festival: "Festival Atlântico", ano: 2026 } },
+    { $unwind: "$concertos" },
+    {
+        $lookup: {
+            from: "artista",
+            localField: "concertos.artista_id",
+            foreignField: "id_nome",
+            as: "artista"
+        }
+    },
+    { $unwind: "$artista" },
+    { $group: { _id: "$artista.genero", numero_concertos: { $sum: 1 } } },
+    { $sort: { numero_concertos: -1, _id: 1 } },
+    { $project: { _id: 0, genero: "$_id", numero_concertos: 1 } }
+]);
 
 /* 3) A zona Bar Norte passou a chamar-se Bar do Lago. Atualizar todos os eventos dessa zona. */
+db.eventos.updateMany(
+    { zona: "Bar Norte" },
+    { $set: { zona: "Bar do Lago" } }
+);
 
 /* 4) Os cinco titulares que mais gastaram em pagamentos nas edições de 2026, com o valor total
 e o número de pagamentos, por ordem decrescente do valor total.*/ 
+db.eventos.aggregate([
+    { $match: { tipo: "pagamento", ano: 2026 } },
+    {
+        $group: {
+            _id: "$titular",
+            valor_total: { $sum: "$valor" },
+            numero_pagamentos: { $sum: 1 }
+        }
+    },
+    { $sort: { valor_total: -1, _id: 1 } },
+    { $limit: 5 },
+    { $project: { _id: 0, titular: "$_id", valor_total: 1, numero_pagamentos: 1 } }
+]);
 
 
 
