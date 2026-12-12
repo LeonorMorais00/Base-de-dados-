@@ -190,6 +190,20 @@ db.artista.insertMany([
 /* Interrogações*/
 /* 1) Cartaz do Festival Atlântico 2026: para cada concerto, a data, o nome do artista, a hora de
 início e a hora de fim. */
+db.cartaz.aggregate([
+    { $match: { festival: "Festival Atlântico", ano: 2026 } },
+    { $unwind: "$concertos" },
+    { $sort: { "concertos.data": 1, "concertos.inicio": 1 } },
+    {
+        $project: {
+            _id: 0,
+            data: "$concertos.data",
+            artista: "$concertos.artista_id",
+            inicio: "$concertos.inicio",
+            fim: "$concertos.fim"
+        }
+    }
+]);
 
 /* 2) Número de concertos de cada género musical no cartaz, por ordem decrescente do número
 de concertos. */ 
