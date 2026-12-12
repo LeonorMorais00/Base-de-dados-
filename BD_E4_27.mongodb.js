@@ -183,6 +183,9 @@ db.artista.insertMany([
 
 
 
+/*O comando usado para importar os eventos */
+/* mongoimport --uri "mongodb://bd027:AndreBurro@appserver.alunos.di.fc.ul.pt:27017/bd027" --collection eventos --file BD_E4_eventos.json --jsonArray --drop
+ */
 
 
 
